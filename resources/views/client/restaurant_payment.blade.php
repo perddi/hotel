@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran Restoran - Cendana Resort</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600|playfair-display:400,500,600,700&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    },
+                    colors: {
+                        'brand-dark': '#1e3d34',
+                        'brand-light': '#458c7a',
+                        'brand-gold': '#d4af37',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Midtrans Snap.js -->
+    <script type="text/javascript"
+            src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+            data-client-key="{{ config('midtrans.client_key') }}"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full">
+        <!-- Back Button -->
+        <a href="{{ route('landing') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Kembali ke Beranda
+        </a>
+
+        <!-- Payment Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 relative">
+            <div class="bg-brand-dark text-white p-6 text-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <h1 class="text-2xl font-serif font-bold tracking-widest uppercase mb-1 relative z-10">Cendana</h1>
+                <p class="text-xs text-brand-light/80 font-medium tracking-widest uppercase relative z-10">Penyelesaian Pembayaran Restoran</p>
+            </div>
+
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <p class="text-sm text-slate-500 mb-1">Total Tagihan</p>
+                    <div class="text-4xl font-bold text-slate-800">
+                        Rp {{ number_format($order->total_price, 0, ',', '.') }}
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 font-mono">Order ID: {{ $order->order_code }}</p>
+                </div>
+
+                <div class="space-y-4 mb-8">
+                    <div class="flex justify-between items-center text-sm border-b border-slate-100 pb-3">
+                        <span class="text-slate-500">Pemesan</span>
+                        <span class="font-medium text-slate-800">{{ $order->user->name }}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm border-b border-slate-100 pb-3">
+                        <span class="text-slate-500">Menu Utama</span>
+                        <span class="font-medium text-slate-800">{{ $order->orderDetails->first()->menu->name ?? 'Menu' }}</span>
+                    </div>
+                </div>
+
+                <div class="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
+                    <p class="text-xs text-slate-500 mb-3 font-medium uppercase tracking-wider">Metode Pembayaran Pilihan</p>
+                    <div class="flex justify-center items-center gap-4">
+                        @php
+                            $paymentMethod = $order->payment ? $order->payment->payment_method : null;
+                        @endphp
+                        
+                        @if($paymentMethod === 'e_wallet')
+                            <!-- QRIS -->
+                            <div class="flex items-center gap-1 text-slate-700 font-semibold text-sm">
+                                <svg class="w-5 h-5 text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                QRIS & E-Wallet
+                            </div>
+                        @elseif($paymentMethod === 'transfer')
+                            <!-- Bank Transfer -->
+                            <div class="flex items-center gap-1 text-slate-700 font-semibold text-sm">
+                                <svg class="w-5 h-5 text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                Bank Transfer
+                            </div>
+                        @elseif($paymentMethod === 'credit_card')
+                            <!-- Credit Card -->
+                            <div class="flex items-center gap-1 text-slate-700 font-semibold text-sm">
+                                <svg class="w-5 h-5 text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                Kartu Kredit
+                            </div>
+                        @else
+                            <div class="flex items-center gap-1 text-slate-700 font-semibold text-sm">
+                                Midtrans Payment Gateway
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <button id="pay-button" class="w-full py-4 bg-brand-light hover:bg-brand-dark text-white rounded-xl font-medium tracking-wide transition-colors shadow-lg hover:shadow-xl flex justify-center items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    Selesaikan Pembayaran Sekarang
+                </button>
+                
+                <p class="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Pembayaran aman didukung oleh Midtrans
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script to trigger Midtrans Snap -->
+    <script type="text/javascript">
+      document.getElementById('pay-button').onclick = function () {
+        // SnapToken acquired from previous step
+        snap.pay('{{ $snapToken }}', {
+          // Optional
+          onSuccess: function(result){
+            // Redirect ke halaman receipt
+            window.location.href = "{{ route('restaurant.receipt', $order->order_code) }}";
+          },
+          // Optional
+          onPending: function(result){
+            // Redirect ke halaman receipt juga (pembayaran masih pending tapi booking sudah tercatat)
+            window.location.href = "{{ route('restaurant.receipt', $order->order_code) }}";
+          },
+          // Optional
+          onError: function(result){
+            window.location.href = "{{ route('landing') }}?payment=error";
+          },
+          onClose: function(){
+            console.log('customer closed the popup without finishing the payment');
+          }
+        });
+      };
+
+      // Tampilkan popup Midtrans secara otomatis saat halaman dimuat
+      window.addEventListener('load', function() {
+        document.getElementById('pay-button').click();
+      });
+    </script>
+</body>
+</html>
