@@ -57,13 +57,16 @@
                                     {{ $labels[$booking->status] }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="px-6 py-4 text-right flex items-center justify-end gap-3">
+                                <a href="{{ route('admin.bookings.edit', $booking) }}" class="text-xs font-semibold text-brand-light hover:text-brand-dark uppercase tracking-wider">
+                                    Edit
+                                </a>
                                 <!-- Status Update Form -->
-                                <form action="{{ route('admin.bookings.update', $booking) }}" method="POST" class="inline-flex gap-2">
+                                <form action="{{ route('admin.bookings.update', $booking) }}" method="POST" class="inline-flex">
                                     @csrf
                                     @method('PUT')
-                                    <select name="status" class="text-sm border-slate-300 rounded-md py-1 px-2 text-slate-600 outline-none focus:ring-1 focus:ring-brand-light" onchange="this.form.submit()">
-                                        <option disabled selected>Ubah Status...</option>
+                                    <select name="status" class="text-xs border border-slate-200 rounded py-1 px-2 text-slate-600 outline-none focus:ring-1 focus:ring-brand-light" onchange="this.form.submit()">
+                                        <option disabled selected>Status...</option>
                                         <option value="pending">Pending</option>
                                         <option value="confirmed">Confirmed</option>
                                         <option value="checked_in">Check In</option>

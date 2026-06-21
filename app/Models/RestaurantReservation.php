@@ -16,6 +16,8 @@ class RestaurantReservation extends Model
         'note',
         'status',
         'reservation_code',
+        'table_number',
+        'email',
     ];
 
     public function user()

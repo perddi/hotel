@@ -47,6 +47,9 @@
                 <tr>
                     <td colspan="2"><strong>No. Telepon:</strong> {{ $reservation->phone }}</td>
                 </tr>
+                <tr>
+                    <td colspan="2"><strong>Email:</strong> {{ $reservation->email ?? '-' }}</td>
+                </tr>
             </table>
 
             <div class="section-title">Rincian Reservasi Meja</div>
@@ -57,15 +60,23 @@
                         <td class="label">Tanggal Kedatangan</td>
                         <td>{{ \Carbon\Carbon::parse($reservation->reservation_date)->format('d M Y') }}</td>
                         <td class="label">Jam Kedatangan</td>
-                        <td>{{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }}</td>
+                        <td>{{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($reservation->reservation_time)->addHours(3)->format('H:i') }}</td>
                     </tr>
                 </table>
             </div>
 
             <table class="details-table" style="margin-top: 10px;">
                 <tr>
+                    <td style="color: #888;">Durasi Reservasi:</td>
+                    <td style="text-align: right;"><strong>3 Jam (Hingga {{ \Carbon\Carbon::parse($reservation->reservation_time)->addHours(3)->format('H:i') }} WIB)</strong></td>
+                </tr>
+                <tr>
                     <td style="color: #888;">Jumlah Tamu:</td>
                     <td style="text-align: right;"><strong>{{ $reservation->guests_count }} Orang</strong></td>
+                </tr>
+                <tr>
+                    <td style="color: #888;">Pilihan Meja:</td>
+                    <td style="text-align: right;"><strong>{{ $reservation->table_number ?? 'Pilih Otomatis (Rekomendasi Staf)' }}</strong></td>
                 </tr>
                 @if($reservation->note)
                 <tr>

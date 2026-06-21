@@ -33,10 +33,22 @@
 <body class="bg-slate-100 font-sans text-slate-800 flex items-center justify-center min-h-screen p-4">
 
     <div class="max-w-md w-full">
+        <!-- Session Alerts -->
+        @if(session('success'))
+            <div class="bg-emerald-500 text-white text-center py-3 px-4 text-xs font-semibold rounded-md mb-4 shadow-sm no-print">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if(session('error'))
+            <div class="bg-red-500 text-white text-center py-3 px-4 text-xs font-semibold rounded-md mb-4 shadow-sm no-print">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <!-- Back Button -->
-        <a href="{{ route('client.notifications') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors no-print">
+        <a href="{{ route('landing') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors no-print">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            Kembali ke Notifikasi
+            Kembali ke Beranda
         </a>
 
         <!-- Receipt Card -->
@@ -50,21 +62,33 @@
 
             <!-- Content -->
             <div class="p-6 md:p-8">
-                <div class="text-center mb-8">
+                <div class="text-center mb-6">
                     <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2">Kode Reservasi</p>
                     <div class="text-3xl font-mono font-bold text-slate-800 tracking-widest bg-slate-50 py-3 rounded-lg border border-slate-100">
                         {{ $reservation->reservation_code }}
                     </div>
                 </div>
 
+                <!-- QR Code (Bukti Reservasi) -->
+                <div class="text-center mb-6">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ $reservation->reservation_code }}" alt="QR Code" class="mx-auto w-32 h-32 border p-2 bg-white rounded shadow-sm">
+                    <p class="text-[10px] text-slate-400 mt-2">Scan QR Code sebagai bukti reservasi</p>
+                </div>
+
                 <div class="flex justify-between items-center text-xs text-slate-500 mb-6 border-b border-slate-100 pb-4">
                     <div>
                         <p class="mb-1"><span class="font-semibold text-slate-700">Tanggal Dibuat:</span> {{ \Carbon\Carbon::parse($reservation->created_at)->format('d/m/Y H:i') }}</p>
-                        <p><span class="font-semibold text-slate-700">Nama Tamu:</span> {{ $reservation->name }}</p>
-                        <p><span class="font-semibold text-slate-700">No. Telepon:</span> {{ $reservation->phone }}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="mb-1"><span class="font-semibold text-slate-700">Status:</span> <span class="capitalize text-emerald-600 font-bold">{{ str_replace('_', ' ', $reservation->status) }}</span></p>
+                        <p class="mb-1"><span class="font-semibold text-slate-700">Status:</span> 
+                            @if($reservation->status === 'pending')
+                                <span class="bg-amber-100 text-amber-800 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Menunggu</span>
+                            @elseif($reservation->status === 'confirmed')
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Dikonfirmasi</span>
+                            @elseif($reservation->status === 'completed')
+                                <span class="bg-blue-100 text-blue-800 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Selesai</span>
+                            @else
+                                <span class="bg-red-100 text-red-800 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Dibatalkan</span>
+                            @endif
+                        </p>
                     </div>
                 </div>
 
@@ -74,28 +98,90 @@
                     <div class="space-y-4">
                         <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded text-xs border border-slate-100">
                             <div>
-                                <p class="text-slate-400 font-semibold mb-1">Tanggal Kedatangan</p>
+                                <p class="text-slate-400 font-semibold mb-1">Tanggal Reservasi</p>
                                 <p class="text-slate-800 font-medium">{{ \Carbon\Carbon::parse($reservation->reservation_date)->format('d M Y') }}</p>
                             </div>
                             <div>
-                                <p class="text-slate-400 font-semibold mb-1">Jam Kedatangan</p>
-                                <p class="text-slate-800 font-medium">{{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }}</p>
+                                <p class="text-slate-400 font-semibold mb-1">Jam Reservasi</p>
+                                <p class="text-slate-800 font-medium">{{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($reservation->reservation_time)->addHours(3)->format('H:i') }} WIB</p>
                             </div>
                         </div>
                         
-                        <div class="flex justify-between items-start text-xs">
+                        <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-2">
+                            <p class="text-slate-500">Durasi Reservasi:</p>
+                            <p class="font-semibold text-brand-light">3 Jam (Hingga {{ \Carbon\Carbon::parse($reservation->reservation_time)->addHours(3)->format('H:i') }} WIB)</p>
+                        </div>
+
+                        <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-2">
                             <p class="text-slate-500">Jumlah Tamu:</p>
                             <p class="font-medium text-slate-800">{{ $reservation->guests_count }} Orang</p>
                         </div>
 
+                        <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-2">
+                            <p class="text-slate-500">Pilihan Meja:</p>
+                            <p class="font-medium text-slate-800">{{ $reservation->table_number ?? 'Pilih Otomatis (Rekomendasi Staf)' }}</p>
+                        </div>
+
+                        <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-2">
+                            <p class="text-slate-500">Nama Pelanggan:</p>
+                            <p class="font-medium text-slate-800">{{ $reservation->name }}</p>
+                        </div>
+
+                        <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-2">
+                            <p class="text-slate-500">Nomor Telepon:</p>
+                            <p class="font-medium text-slate-800">{{ $reservation->phone }}</p>
+                        </div>
+
+                        <div class="flex justify-between items-start text-xs border-b border-slate-50 pb-2">
+                            <p class="text-slate-500">Email:</p>
+                            <p class="font-medium text-slate-800">{{ $reservation->email ?? '-' }}</p>
+                        </div>
+
                         @if($reservation->note)
-                        <div class="flex justify-between items-start text-xs mt-2 pt-2 border-t border-slate-100">
-                            <p class="text-slate-500 w-1/3">Catatan:</p>
-                            <p class="font-medium text-slate-800 text-right w-2/3 italic">"{{ $reservation->note }}"</p>
+                        <div class="flex flex-col text-xs mt-2 pt-2 border-t border-slate-100">
+                            <p class="text-slate-500 mb-1 font-semibold">Permintaan Khusus:</p>
+                            <p class="font-medium text-slate-800 italic bg-slate-50 p-2.5 rounded border border-slate-100">"{{ $reservation->note }}"</p>
                         </div>
                         @endif
                     </div>
                 </div>
+
+                <!-- Reschedule & Cancel buttons (no-print) -->
+                @if(in_array($reservation->status, ['pending', 'confirmed']))
+                <div class="no-print mt-6 pt-6 border-t border-slate-200 space-y-4">
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Kelola Reservasi</p>
+                    
+                    <div class="flex gap-2">
+                        <button type="button" onclick="document.getElementById('reschedule-box').classList.toggle('hidden')" class="flex-1 px-4 py-2.5 border border-brand-light text-brand-light hover:bg-brand-accent rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors">
+                            Ubah Jadwal
+                        </button>
+                        
+                        <form action="{{ route('restaurant.reservation.cancel', $reservation->reservation_code) }}" method="POST" class="flex-1" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan reservasi ini?')">
+                            @csrf
+                            <button type="submit" class="w-full px-4 py-2.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors">
+                                Batalkan Reservasi
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="reschedule-box" class="hidden bg-slate-50 p-4 rounded-lg border border-slate-100 space-y-3">
+                        <form action="{{ route('restaurant.reservation.reschedule', $reservation->reservation_code) }}" method="POST" class="space-y-3">
+                            @csrf
+                            <div>
+                                <label for="new_date" class="block text-[10px] font-semibold text-slate-500 uppercase">Tanggal Reservasi Baru</label>
+                                <input type="date" name="reservation_date" id="new_date" value="{{ $reservation->reservation_date }}" required min="{{ date('Y-m-d') }}" class="w-full rounded border-slate-300 px-3 py-1.5 text-xs focus:ring-brand-light focus:border-brand-light mt-1">
+                            </div>
+                            <div>
+                                <label for="new_time" class="block text-[10px] font-semibold text-slate-500 uppercase">Jam Reservasi Baru</label>
+                                <input type="time" name="reservation_time" id="new_time" value="{{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }}" required class="w-full rounded border-slate-300 px-3 py-1.5 text-xs focus:ring-brand-light focus:border-brand-light mt-1">
+                            </div>
+                            <button type="submit" class="w-full py-2 bg-brand-light hover:bg-brand-dark text-white rounded text-xs font-semibold uppercase tracking-wider transition-colors shadow">
+                                Simpan Perubahan Jadwal
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                @endif
 
             </div>
 

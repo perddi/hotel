@@ -92,10 +92,12 @@
     <div class="mt-10">
         <div class="flex items-center justify-between mb-6">
             <h3 class="text-xl font-serif font-bold text-slate-800">Katalog Menu Restoran</h3>
+            @if(Auth::user()->role !== 'kasir')
             <a href="{{ route('admin.restaurant-menus.index') }}" class="text-sm font-semibold text-brand-light hover:text-brand-dark transition-colors flex items-center gap-1">
                 Kelola Menu
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
             </a>
+            @endif
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -34,9 +34,9 @@
 
     <div class="max-w-md w-full">
         <!-- Back Button -->
-        <a href="{{ route('client.notifications') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors no-print">
+        <a href="{{ route('landing') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors no-print">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            Kembali ke Notifikasi
+            Kembali ke Beranda
         </a>
 
         <!-- Receipt Card -->
@@ -47,6 +47,11 @@
                 <h1 class="text-2xl font-serif font-bold tracking-widest uppercase mb-1 relative z-10">Cendana</h1>
                 <p class="text-xs text-brand-light/80 font-medium tracking-widest uppercase relative z-10">Resort & Spa &bull; Booking</p>
             </div>
+
+@php
+    $payment = $booking->payments->first();
+    $restaurantOrder = $payment ? $payment->restaurantOrder : null;
+@endphp
 
             <!-- Content -->
             <div class="p-6 md:p-8">
@@ -81,11 +86,23 @@
                         <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded text-xs border border-slate-100">
                             <div>
                                 <p class="text-slate-400 font-semibold mb-1">Check-in</p>
-                                <p class="text-slate-800 font-medium">{{ \Carbon\Carbon::parse($booking->check_in)->format('d M Y') }}</p>
+                                <p class="text-slate-800 font-medium">
+                                    {{ \Carbon\Carbon::parse($booking->check_in)->format('d M Y') }}
+                                    @if($booking->check_in_time)
+                                        ({{ \Carbon\Carbon::parse($booking->check_in_time)->format('H:i') }})
+                                    @endif
+                                </p>
                             </div>
                             <div>
                                 <p class="text-slate-400 font-semibold mb-1">Check-out</p>
-                                <p class="text-slate-800 font-medium">{{ \Carbon\Carbon::parse($booking->check_out)->format('d M Y') }}</p>
+                                <p class="text-slate-800 font-medium">
+                                    {{ \Carbon\Carbon::parse($booking->check_out)->format('d M Y') }}
+                                    @if($booking->check_out_time)
+                                        ({{ \Carbon\Carbon::parse($booking->check_out_time)->format('H:i') }})
+                                    @else
+                                        (12:00)
+                                    @endif
+                                </p>
                             </div>
                         </div>
                         
@@ -105,15 +122,49 @@
                                     Room Only
                                 @endif
                                 <span class="text-slate-400">({{ $booking->guests_count }} Orang)</span>
+                        </div>
+
+                        @if($booking->extra_beds > 0 || $booking->extra_pillows > 0 || $booking->extra_bolsters > 0)
+                        <div class="flex justify-between items-start text-xs mt-2 border-t border-slate-100 pt-2">
+                            <p class="text-slate-500">Tambahan Layanan:</p>
+                            <p class="font-medium text-slate-800 text-right">
+                                @if($booking->extra_beds > 0)
+                                    Extra Bed ({{ $booking->extra_beds }})<br>
+                                @endif
+                                @if($booking->extra_pillows > 0)
+                                    Bantal ({{ $booking->extra_pillows }} pcs)<br>
+                                @endif
+                                @if($booking->extra_bolsters > 0)
+                                    Guling ({{ $booking->extra_bolsters }} pcs)<br>
+                                @endif
                             </p>
                         </div>
+                        @endif
                     </div>
                 </div>
 
+                @if($restaurantOrder && $restaurantOrder->orderDetails && $restaurantOrder->orderDetails->isNotEmpty())
+                <div class="mb-6 border-t border-slate-100 pt-4">
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Rincian Makanan Restoran</p>
+                    
+                    <div class="space-y-3">
+                        @foreach($restaurantOrder->orderDetails as $detail)
+                            <div class="flex justify-between items-start text-sm">
+                                <div>
+                                    <p class="font-semibold text-slate-800">{{ $detail->menu->name }}</p>
+                                    <p class="text-xs text-slate-500">Rp {{ number_format($detail->price, 0, ',', '.') }} x {{ $detail->quantity }}</p>
+                                </div>
+                                <p class="font-semibold text-slate-800">Rp {{ number_format($detail->price * $detail->quantity, 0, ',', '.') }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+
                 <div class="border-t-2 border-dashed border-slate-200 pt-4 mb-2">
                     <div class="flex justify-between items-center">
-                        <p class="text-sm font-bold text-slate-800 uppercase">Total</p>
-                        <p class="text-xl font-bold text-brand-dark">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</p>
+                        <p class="text-sm font-bold text-slate-800 uppercase">Total Pembayaran</p>
+                        <p class="text-xl font-bold text-brand-dark">Rp {{ number_format($payment ? $payment->amount : $booking->total_price, 0, ',', '.') }}</p>
                     </div>
                 </div>
             </div>

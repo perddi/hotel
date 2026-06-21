@@ -34,9 +34,9 @@
 
     <div class="max-w-md w-full">
         <!-- Back Button -->
-        <a href="{{ route('client.notifications') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors no-print">
+        <a href="{{ route('landing') }}" class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand-dark mb-4 transition-colors no-print">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            Kembali ke Notifikasi
+            Kembali ke Beranda
         </a>
 
         <!-- Receipt Card -->

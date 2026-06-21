@@ -18,16 +18,20 @@ class RestaurantReservationController extends Controller
     {
         $request->validate([
             'status' => 'required|in:pending,confirmed,cancelled,completed',
+            'table_number' => 'nullable|string|max:50',
         ]);
 
-        $dataToUpdate = ['status' => $request->status];
+        $dataToUpdate = [
+            'status' => $request->status,
+            'table_number' => $request->table_number,
+        ];
 
-        if (in_array($request->status, ['confirmed', 'completed']) && is_null($restaurantReservation->reservation_code)) {
+        if (empty($restaurantReservation->reservation_code)) {
             $dataToUpdate['reservation_code'] = 'RSV-' . strtoupper(\Illuminate\Support\Str::random(6));
         }
 
         $restaurantReservation->update($dataToUpdate);
 
-        return redirect()->route('admin.restaurant-reservations.index')->with('success', 'Status reservasi restoran berhasil diperbarui.');
+        return redirect()->route('admin.restaurant-reservations.index')->with('success', 'Reservasi restoran berhasil diperbarui.');
     }
 }

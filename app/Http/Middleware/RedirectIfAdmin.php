@@ -15,7 +15,7 @@ class RedirectIfAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->check() && in_array(auth()->user()->role, ['admin', 'staff'])) {
+        if (auth()->check() && in_array(auth()->user()->role, ['admin', 'staff', 'kasir'])) {
             return redirect()->route('admin.dashboard');
         }
 

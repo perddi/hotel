@@ -54,9 +54,15 @@ class RestaurantBookingController extends Controller
 
     public function showPayment($orderCode)
     {
-        $order = RestaurantOrder::with(['orderDetails.menu', 'user', 'payment'])
+        $orderQuery = RestaurantOrder::query();
+        if (auth()->check()) {
+            $orderQuery->where('user_id', auth()->id());
+        } else {
+            $orderQuery->whereNull('user_id');
+        }
+
+        $order = $orderQuery->with(['orderDetails.menu', 'user', 'payments'])
             ->where('order_code', $orderCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         // Konfigurasi Midtrans
@@ -71,9 +77,9 @@ class RestaurantBookingController extends Controller
                 'gross_amount' => $order->total_price,
             ],
             'customer_details' => [
-                'first_name' => $order->user->name,
-                'email' => $order->user->email,
-                'phone' => $order->user->phone ?? '08123456789',
+                'first_name' => $order->user ? $order->user->name : 'Tamu Restoran',
+                'email' => $order->user ? $order->user->email : 'tamu@cendanaresort.com',
+                'phone' => ($order->user && $order->user->phone) ? $order->user->phone : '08123456789',
             ],
         ];
 
@@ -87,9 +93,15 @@ class RestaurantBookingController extends Controller
 
     public function showReceipt($orderCode)
     {
-        $order = RestaurantOrder::with(['orderDetails.menu', 'user'])
+        $orderQuery = RestaurantOrder::query();
+        if (auth()->check()) {
+            $orderQuery->where('user_id', auth()->id());
+        } else {
+            $orderQuery->whereNull('user_id');
+        }
+
+        $order = $orderQuery->with(['orderDetails.menu', 'user'])
             ->where('order_code', $orderCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         return view('client.restaurant_receipt', compact('order'));
@@ -97,9 +109,15 @@ class RestaurantBookingController extends Controller
 
     public function downloadReceiptPdf($orderCode)
     {
-        $order = RestaurantOrder::with(['orderDetails.menu', 'user'])
+        $orderQuery = RestaurantOrder::query();
+        if (auth()->check()) {
+            $orderQuery->where('user_id', auth()->id());
+        } else {
+            $orderQuery->whereNull('user_id');
+        }
+
+        $order = $orderQuery->with(['orderDetails.menu', 'user'])
             ->where('order_code', $orderCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('client.pdf.restaurant_receipt', compact('order'));

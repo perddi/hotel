@@ -73,11 +73,20 @@ class MidtransWebhookController extends Controller
                 $payment->update(['payment_status' => 'failed']);
             }
 
-            // Update status pesanan restoran jika sudah dibayar
-            if ($payment->payment_status === 'paid' && str_starts_with($orderId, 'DINE-')) {
-                $restaurantOrder = \App\Models\RestaurantOrder::where('order_code', $orderId)->first();
-                if ($restaurantOrder) {
-                    $restaurantOrder->update(['status' => 'paid']);
+            // Update status pesanan dan booking jika sudah dibayar
+            if ($payment->payment_status === 'paid') {
+                if ($payment->booking_id) {
+                    $booking = Booking::find($payment->booking_id);
+                    if ($booking && $booking->status === 'pending') {
+                        $booking->update(['status' => 'confirmed']);
+                    }
+                }
+
+                if ($payment->restaurant_order_id) {
+                    $restaurantOrder = \App\Models\RestaurantOrder::find($payment->restaurant_order_id);
+                    if ($restaurantOrder) {
+                        $restaurantOrder->update(['status' => 'paid']);
+                    }
                 }
             }
 

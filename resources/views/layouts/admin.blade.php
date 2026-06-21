@@ -63,25 +63,33 @@
                 Overview
             </a>
             
-            <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Manajemen Hotel</p>
-            <a href="{{ route('admin.room-types.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.room-types.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-                <svg class="w-5 h-5 {{ request()->routeIs('admin.room-types.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"></path></svg>
-                Tipe Kamar
-            </a>
-            <a href="{{ route('admin.rooms.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.rooms.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-                <svg class="w-5 h-5 {{ request()->routeIs('admin.rooms.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                Daftar Kamar
-            </a>
+            @if(Auth::user()->role === 'kasir')
+                <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Operasional Kasir</p>
+            @else
+                <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Manajemen Hotel</p>
+                <a href="{{ route('admin.room-types.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.room-types.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="w-5 h-5 {{ request()->routeIs('admin.room-types.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"></path></svg>
+                    Tipe Kamar
+                </a>
+                <a href="{{ route('admin.rooms.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.rooms.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="w-5 h-5 {{ request()->routeIs('admin.rooms.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Daftar Kamar
+                </a>
+            @endif
             <a href="{{ route('admin.bookings.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.bookings.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
                 <svg class="w-5 h-5 {{ request()->routeIs('admin.bookings.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 Pemesanan Kamar
             </a>
             
-            <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Fasilitas Restoran</p>
-            <a href="{{ route('admin.restaurant-menus.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.restaurant-menus.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-                <svg class="w-5 h-5 {{ request()->routeIs('admin.restaurant-menus.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                Katalog Menu
-            </a>
+            @if(Auth::user()->role === 'kasir')
+                <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Restoran</p>
+            @else
+                <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Fasilitas Restoran</p>
+                <a href="{{ route('admin.restaurant-menus.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.restaurant-menus.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="w-5 h-5 {{ request()->routeIs('admin.restaurant-menus.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Katalog Menu
+                </a>
+            @endif
             <a href="{{ route('admin.restaurant-orders.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.restaurant-orders.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
                 <svg class="w-5 h-5 {{ request()->routeIs('admin.restaurant-orders.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 Pesanan Restoran
@@ -91,15 +99,19 @@
                 Reservasi Restoran
             </a>
 
-            <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Administrasi</p>
-            <a href="{{ route('admin.guests.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.guests.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-                <svg class="w-5 h-5 {{ request()->routeIs('admin.guests.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                Manajemen Tamu
-            </a>
-            <a href="{{ route('admin.users.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.users.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-                <svg class="w-5 h-5 {{ request()->routeIs('admin.users.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                Pengaturan Pengguna
-            </a>
+            @if(Auth::user()->role === 'kasir')
+                <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Laporan & Keuangan</p>
+            @else
+                <p class="px-4 pt-6 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Administrasi</p>
+                <a href="{{ route('admin.guests.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.guests.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="w-5 h-5 {{ request()->routeIs('admin.guests.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Manajemen Tamu
+                </a>
+                <a href="{{ route('admin.users.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.users.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                    <svg class="w-5 h-5 {{ request()->routeIs('admin.users.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Pengaturan Pengguna
+                </a>
+            @endif
             <a href="{{ route('admin.payments.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium {{ request()->routeIs('admin.payments.*') ? 'bg-brand-light text-white shadow-lg shadow-brand-light/30' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
                 <svg class="w-5 h-5 {{ request()->routeIs('admin.payments.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 Laporan Pembayaran
@@ -114,9 +126,8 @@
                 </div>
                 <div class="flex-1 overflow-hidden">
                     <p class="text-sm font-semibold text-white truncate">{{ Auth::user()->name ?? 'Admin User' }}</p>
-                    <p class="text-[10px] text-brand-gold uppercase tracking-wider mt-0.5">Administrator</p>
+                    <p class="text-[10px] text-brand-gold uppercase tracking-wider mt-0.5">{{ Auth::user()->role === 'kasir' ? 'Kasir' : 'Administrator' }}</p>
                 </div>
-            </div>
             <form method="POST" action="{{ route('logout') }}" class="mt-2">
                 @csrf
                 <button type="submit" class="w-full text-left px-2 py-2 text-sm text-slate-400 hover:text-red-400 transition-colors flex items-center gap-2 group">

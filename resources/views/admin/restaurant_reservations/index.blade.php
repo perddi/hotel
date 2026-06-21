@@ -12,6 +12,7 @@
                         <th class="px-6 py-4">Informasi Tamu</th>
                         <th class="px-6 py-4">Waktu</th>
                         <th class="px-6 py-4">Jml Orang</th>
+                        <th class="px-6 py-4">Meja</th>
                         <th class="px-6 py-4">Catatan</th>
                         <th class="px-6 py-4">Status</th>
                         <th class="px-6 py-4 text-right">Aksi</th>
@@ -30,9 +31,16 @@
                             </td>
                             <td class="px-6 py-4 text-sm text-slate-600 whitespace-nowrap">
                                 {{ \Carbon\Carbon::parse($reservation->reservation_date)->format('d M Y') }}<br>
-                                {{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }}
+                                {{ \Carbon\Carbon::parse($reservation->reservation_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($reservation->reservation_time)->addHours(3)->format('H:i') }} <span class="text-[10px] text-slate-400 font-bold block">(Durasi 3 Jam)</span>
                             </td>
                             <td class="px-6 py-4 font-semibold text-slate-700 whitespace-nowrap">{{ $reservation->guests_count }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($reservation->table_number)
+                                    <span class="font-mono bg-brand-light/10 text-brand-dark px-2.5 py-0.5 rounded text-xs font-bold">Meja {{ $reservation->table_number }}</span>
+                                @else
+                                    <span class="text-xs text-slate-400 italic">Belum dialokasi</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4 text-sm text-slate-600">{{ $reservation->note ?? '-' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if($reservation->status === 'pending')
@@ -46,22 +54,25 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right whitespace-nowrap">
-                                <form action="{{ route('admin.restaurant-reservations.update', $reservation) }}" method="POST" class="inline-flex gap-2">
+                                <form action="{{ route('admin.restaurant-reservations.update', $reservation) }}" method="POST" class="inline-flex items-center gap-2">
                                     @csrf
                                     @method('PUT')
-                                    <select name="status" class="text-sm border-slate-300 rounded-md py-1 px-2 text-slate-600 outline-none focus:ring-1 focus:ring-brand-light" onchange="this.form.submit()">
-                                        <option disabled selected>Ubah Status...</option>
-                                        <option value="pending">Pending</option>
-                                        <option value="confirmed">Confirmed</option>
-                                        <option value="completed">Completed</option>
-                                        <option value="cancelled">Cancelled</option>
+                                    <input type="text" name="table_number" value="{{ old('table_number', $reservation->table_number) }}" placeholder="No. Meja" class="w-20 text-xs border border-slate-300 rounded py-1.5 px-2 text-slate-700 outline-none focus:ring-1 focus:ring-brand-light">
+                                    <select name="status" class="text-xs border border-slate-300 rounded py-1.5 px-2 text-slate-700 outline-none focus:ring-1 focus:ring-brand-light">
+                                        <option value="pending" {{ $reservation->status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                        <option value="confirmed" {{ $reservation->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
+                                        <option value="completed" {{ $reservation->status === 'completed' ? 'selected' : '' }}>Completed</option>
+                                        <option value="cancelled" {{ $reservation->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                                     </select>
+                                    <button type="submit" class="bg-brand-light hover:bg-brand-dark text-white text-xs px-3 py-1.5 rounded font-semibold transition">
+                                        Update
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-8 text-center text-slate-500">Belum ada reservasi restoran.</td>
+                            <td colspan="8" class="px-6 py-8 text-center text-slate-500">Belum ada reservasi restoran.</td>
                         </tr>
                     @endforelse
                 </tbody>

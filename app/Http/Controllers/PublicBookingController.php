@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use App\Models\RestaurantReservation;
+use Illuminate\Support\Facades\DB;
 
 class PublicBookingController extends Controller
 {
@@ -23,6 +24,35 @@ class PublicBookingController extends Controller
         }])->get();
         
         return view('booking', compact('roomTypes'));
+    }
+
+    public function getAvailableRooms(Request $request)
+    {
+        $request->validate([
+            'room_type_id' => 'required|exists:room_types,id',
+            'check_in' => 'required|date',
+            'check_out' => 'required|date|after:check_in',
+        ]);
+
+        $roomTypeId = $request->room_type_id;
+        $checkIn = $request->check_in;
+        $checkOut = $request->check_out;
+
+        $rooms = Room::where('room_type_id', $roomTypeId)
+            ->where('status', '!=', 'maintenance')
+            ->whereNotExists(function ($query) use ($checkIn, $checkOut) {
+                $query->select(DB::raw(1))
+                    ->from('bookings')
+                    ->whereColumn('bookings.room_id', 'rooms.id')
+                    ->whereIn('bookings.status', ['confirmed', 'checked_in', 'pending'])
+                    ->where(function ($q) use ($checkIn, $checkOut) {
+                        $q->where('bookings.check_in', '<', $checkOut)
+                          ->where('bookings.check_out', '>', $checkIn);
+                    });
+            })
+            ->get();
+
+        return response()->json($rooms);
     }
 
     public function store(Request $request)
@@ -39,11 +69,16 @@ class PublicBookingController extends Controller
             'room_id' => 'required|exists:rooms,id',
             'check_in' => 'required|date|after_or_equal:today',
             'check_out' => 'required|date|after:check_in',
+            'check_in_time' => 'required',
+            'check_out_time' => 'required',
             // Payment
             'payment_method' => 'required|in:cash,transfer,credit_card,e_wallet',
             // Package Type
             'package_type' => 'required|in:room_only,include_breakfast,full_board',
-            'guests_count' => 'required|integer|min:1',
+            'guests_count' => 'required|integer|min:1|max:5',
+            'extra_beds' => 'nullable|integer|min:0|max:1',
+            'extra_pillows' => 'nullable|integer|min:0|max:2',
+            'extra_bolsters' => 'nullable|integer|min:0|max:2',
         ]);
 
         // 1. Check if selected room is still available
@@ -91,6 +126,11 @@ class PublicBookingController extends Controller
             $totalPrice += (150000 * $days * $request->guests_count); // 150k per pax per night
         }
 
+        // Tambahan kasur (100k/malam), bantal (25k/malam), guling (25k/malam)
+        $totalPrice += (100000 * $days * ($request->extra_beds ?? 0));
+        $totalPrice += (25000 * $days * ($request->extra_pillows ?? 0));
+        $totalPrice += (25000 * $days * ($request->extra_bolsters ?? 0));
+
         // 4. Create booking
         $booking = Booking::create([
             'guest_id' => $guest->id,
@@ -98,9 +138,14 @@ class PublicBookingController extends Controller
             'room_id' => $availableRoom->id,
             'check_in' => $request->check_in,
             'check_out' => $request->check_out,
+            'check_in_time' => $request->check_in_time,
+            'check_out_time' => $request->check_out_time,
             'total_price' => $totalPrice,
             'package_type' => $request->package_type,
             'guests_count' => $request->guests_count,
+            'extra_beds' => $request->extra_beds ?? 0,
+            'extra_pillows' => $request->extra_pillows ?? 0,
+            'extra_bolsters' => $request->extra_bolsters ?? 0,
             'status' => 'pending',
             'booking_code' => 'BKG-' . strtoupper(Str::random(6)),
         ]);
@@ -125,9 +170,15 @@ class PublicBookingController extends Controller
 
     public function showPayment($bookingCode)
     {
-        $booking = Booking::with(['room.roomType', 'guest', 'user', 'payments'])
+        $bookingQuery = Booking::query();
+        if (auth()->check()) {
+            $bookingQuery->where('user_id', auth()->id());
+        } else {
+            $bookingQuery->whereNull('user_id');
+        }
+        
+        $booking = $bookingQuery->with(['room.roomType', 'guest', 'user', 'payments'])
             ->where('booking_code', $bookingCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         $payment = $booking->payments->first();
@@ -150,7 +201,7 @@ class PublicBookingController extends Controller
         $params = [
             'transaction_details' => [
                 'order_id' => $booking->booking_code,
-                'gross_amount' => (int) $booking->total_price,
+                'gross_amount' => $payment ? (int) $payment->amount : (int) $booking->total_price,
             ],
             'customer_details' => [
                 'first_name' => $booking->guest->name,
@@ -169,9 +220,15 @@ class PublicBookingController extends Controller
 
     public function showReceipt($bookingCode)
     {
-        $booking = Booking::with(['room.roomType', 'guest', 'user', 'payments'])
+        $bookingQuery = Booking::query();
+        if (auth()->check()) {
+            $bookingQuery->where('user_id', auth()->id());
+        } else {
+            $bookingQuery->whereNull('user_id');
+        }
+
+        $booking = $bookingQuery->with(['room.roomType', 'guest', 'user', 'payments'])
             ->where('booking_code', $bookingCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         return view('client.booking_receipt', compact('booking'));
@@ -179,9 +236,15 @@ class PublicBookingController extends Controller
 
     public function downloadReceiptPdf($bookingCode)
     {
-        $booking = Booking::with(['room.roomType', 'guest', 'user', 'payments'])
+        $bookingQuery = Booking::query();
+        if (auth()->check()) {
+            $bookingQuery->where('user_id', auth()->id());
+        } else {
+            $bookingQuery->whereNull('user_id');
+        }
+
+        $booking = $bookingQuery->with(['room.roomType', 'guest', 'user', 'payments'])
             ->where('booking_code', $bookingCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('client.pdf.booking_receipt', compact('booking'));
@@ -193,32 +256,57 @@ class PublicBookingController extends Controller
         $request->validate([
             'name' => 'required|string|max:50',
             'phone' => 'required|string|max:15',
+            'email' => 'required|email|max:100',
             'reservation_date' => 'required|date|after_or_equal:today',
-            'reservation_time' => 'required|date_format:H:i',
+            'reservation_time' => 'required',
             'guests_count' => 'required|integer|min:1',
+            'table_number' => 'nullable|string|max:50',
             'note' => 'nullable|string|max:500',
         ]);
+
+        $table = $request->table_number;
+        $maxAllowed = 10;
+        if ($table) {
+            if (strpos($table, 'Fine Dining') !== false) {
+                $maxAllowed = 4;
+            } elseif (strpos($table, 'Family') !== false) {
+                $maxAllowed = 6;
+            } elseif (strpos($table, 'VIP') !== false) {
+                $maxAllowed = 10;
+            }
+        }
+        if ($request->guests_count > $maxAllowed) {
+            return redirect()->back()->withInput()->withErrors(['guests_count' => "Jumlah tamu melebihi batas tipe meja yang dipilih (Maks. {$maxAllowed} orang)."]);
+        }
 
         $reservation = RestaurantReservation::create([
             'user_id' => auth()->id(),
             'name' => $request->name,
             'phone' => $request->phone,
+            'email' => $request->email,
             'reservation_date' => $request->reservation_date,
             'reservation_time' => $request->reservation_time,
             'guests_count' => $request->guests_count,
+            'table_number' => $request->table_number,
             'note' => $request->note,
             'status' => 'pending',
             'reservation_code' => 'RSV-' . strtoupper(Str::random(6)),
         ]);
 
-        return redirect()->route('landing')->with('success', 'Reservasi restoran berhasil dibuat! Kode Reservasi Anda: ' . $reservation->reservation_code);
+        return redirect()->route('booking.restaurant.receipt', $reservation->reservation_code)->with('success', 'Reservasi meja Anda berhasil diajukan! Harap catat kode reservasi Anda.');
     }
 
     public function showRestaurantReservationReceipt($reservationCode)
     {
-        $reservation = RestaurantReservation::with(['user'])
+        $reservationQuery = RestaurantReservation::query();
+        if (auth()->check()) {
+            $reservationQuery->where('user_id', auth()->id());
+        } else {
+            $reservationQuery->whereNull('user_id');
+        }
+
+        $reservation = $reservationQuery->with(['user'])
             ->where('reservation_code', $reservationCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         return view('client.restaurant_reservation_receipt', compact('reservation'));
@@ -226,9 +314,15 @@ class PublicBookingController extends Controller
 
     public function downloadRestaurantReservationReceiptPdf($reservationCode)
     {
-        $reservation = RestaurantReservation::with(['user'])
+        $reservationQuery = RestaurantReservation::query();
+        if (auth()->check()) {
+            $reservationQuery->where('user_id', auth()->id());
+        } else {
+            $reservationQuery->whereNull('user_id');
+        }
+
+        $reservation = $reservationQuery->with(['user'])
             ->where('reservation_code', $reservationCode)
-            ->where('user_id', auth()->id())
             ->firstOrFail();
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('client.pdf.restaurant_reservation_receipt', compact('reservation'));

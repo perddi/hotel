@@ -34,6 +34,18 @@
         }
     </script>
 </head>
+@php
+    $cartCount = 0;
+    if (session()->has('cart.room')) {
+        $cartCount += 1;
+    }
+    if (session()->has('cart.foods')) {
+        foreach (session('cart.foods') as $item) {
+            $cartCount += $item['quantity'];
+        }
+    }
+@endphp
+
 <body class="bg-[#fafafa] text-slate-700 antialiased overflow-x-hidden font-sans selection:bg-brand-light selection:text-white" x-data="{ showReceiptModal: false, receiptUrl: '' }" @keydown.escape.window="showReceiptModal = false">
     
     <!-- Receipt Modal -->
@@ -102,7 +114,7 @@
         <div class="hidden md:flex items-center gap-10 text-xs font-semibold text-gray-600 uppercase tracking-widest">
             <a href="#beranda" class="hover:text-brand-light transition duration-300 relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-0.5 after:bg-brand-light after:transition-all hover:after:w-full">Beranda</a>
             <a href="#kamar" class="hover:text-brand-light transition duration-300 relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-0.5 after:bg-brand-light after:transition-all hover:after:w-full">Kamar</a>
-            <a href="#restoran" class="hover:text-brand-light transition duration-300 relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-0.5 after:bg-brand-light after:transition-all hover:after:w-full">Menu Restoran</a>
+            <a href="{{ route('restaurant.index') }}" class="hover:text-brand-light transition duration-300 relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-0.5 after:bg-brand-light after:transition-all hover:after:w-full">Restoran</a>
             <a href="#fasilitas" class="hover:text-brand-light transition duration-300 flex items-center gap-1 group">
                 Fasilitas
                 <svg class="w-4 h-4 text-gray-400 group-hover:text-brand-light transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -110,6 +122,18 @@
         </div>
         
         <div class="flex items-center gap-4">
+            <!-- Cart Icon with Badge -->
+            <a href="{{ route('cart.index') }}" class="text-brand-dark hover:text-brand-light transition duration-300 relative p-2 mr-2" title="Keranjang Belanja">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                @if($cartCount > 0)
+                    <span class="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border border-white">
+                        {{ $cartCount }}
+                    </span>
+                @endif
+            </a>
+
             @auth
                 <div class="hidden sm:flex flex-col items-end mr-2">
                     <span class="text-xs text-gray-400">Selamat datang,</span>
@@ -271,7 +295,55 @@
                 TEMUKAN KETENANGAN<br>DI SINI
             </h1>
         </div>
-        
+
+        <!-- Overlapping Search Widget -->
+        <div class="relative z-40 max-w-5xl mx-auto px-4 -mt-16 sm:-mt-20 md:-mt-24">
+            <form action="{{ route('book') }}" method="GET" class="bg-white rounded-xl shadow-elegant p-6 border border-slate-100 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                <div>
+                    <label for="search_check_in" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-1.5">Tanggal Check-in</label>
+                    <input type="date" name="check_in" id="search_check_in" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" required class="w-full rounded-md border-slate-300 shadow-sm border px-3 py-2.5 text-sm focus:ring-brand-light focus:border-brand-light">
+                </div>
+                <div>
+                    <label for="search_check_out" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-1.5">Tanggal Check-out</label>
+                    <input type="date" name="check_out" id="search_check_out" min="{{ date('Y-m-d', strtotime('+1 day')) }}" value="{{ date('Y-m-d', strtotime('+1 day')) }}" required class="w-full rounded-md border-slate-300 shadow-sm border px-3 py-2.5 text-sm focus:ring-brand-light focus:border-brand-light">
+                </div>
+                <div>
+                    <label for="search_type" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-1.5">Tipe Kamar</label>
+                    <select name="type" id="search_type" class="w-full rounded-md border-slate-300 shadow-sm border px-3 py-2.5 text-sm focus:ring-brand-light focus:border-brand-light">
+                        <option value="">Semua Tipe Kamar</option>
+                        @foreach($roomTypes as $type)
+                            <option value="{{ $type->id }}">{{ $type->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" class="w-full bg-brand-light hover:bg-brand-dark text-white font-semibold py-3 rounded-md transition-colors text-sm uppercase tracking-wider shadow">
+                        Cari Kamar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            document.getElementById('search_check_in').addEventListener('change', function() {
+                if (this.value) {
+                    const date = new Date(this.value);
+                    date.setDate(date.getDate() + 1);
+                    const yyyy = date.getFullYear();
+                    let mm = date.getMonth() + 1;
+                    let dd = date.getDate();
+                    if (mm < 10) mm = '0' + mm;
+                    if (dd < 10) dd = '0' + dd;
+                    const minCheckOut = `${yyyy}-${mm}-${dd}`;
+                    const checkOut = document.getElementById('search_check_out');
+                    checkOut.min = minCheckOut;
+                    if (checkOut.value <= this.value) {
+                        checkOut.value = minCheckOut;
+                    }
+                }
+            });
+        </script>
+
         <!-- Overlapping Images -->
         <div class="relative -mt-32 max-w-5xl mx-auto px-4 z-10 hidden md:block">
             <div class="grid grid-cols-3 gap-6 items-end">
@@ -419,28 +491,22 @@
                                 <h4 class="text-xl font-serif font-semibold text-white mb-2">{{ $menu->name }}</h4>
                                 <p class="text-sm text-slate-300 line-clamp-3 mb-4 flex-grow">{{ $menu->description ?: 'Hidangan istimewa racikan chef terbaik kami.' }}</p>
                                 
-                                @auth
-                                    <form action="{{ route('restaurant.order') }}" method="POST" class="mt-auto">
+                                    <form action="{{ route('cart.addFood') }}" method="POST" class="mt-auto flex flex-col gap-2">
                                         @csrf
                                         <input type="hidden" name="menu_id" value="{{ $menu->id }}">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <select name="payment_method" required class="w-full mb-3 p-2 rounded text-sm text-brand-dark border border-brand-gold/30 bg-white/90 focus:outline-none focus:ring-1 focus:ring-brand-gold">
-                                            <option value="" disabled selected>Pilih Metode Bayar...</option>
-                                            <option value="transfer">Bank Transfer</option>
-                                            <option value="credit_card">Kartu Kredit</option>
-                                            <option value="e_wallet">QRIS & E-Wallet</option>
-                                            <option value="cash">Bayar di Tempat</option>
-                                        </select>
-                                        <button type="submit" class="w-full py-2 border border-brand-gold/50 text-brand-gold hover:bg-brand-gold hover:text-brand-dark transition-colors font-medium text-sm rounded-sm uppercase tracking-wider flex justify-center items-center gap-2">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                                            Pesan (Dine-in)
+                                        <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded px-3 py-1.5 justify-between">
+                                            <span class="text-xs text-slate-300">Jumlah:</span>
+                                            <div class="flex items-center gap-2" x-data="{ qty: 1 }">
+                                                <button type="button" @click="if (qty > 1) qty--" class="text-slate-400 hover:text-white font-bold text-sm px-1.5">-</button>
+                                                <input type="number" name="quantity" x-model="qty" readonly class="w-8 bg-transparent text-center text-sm font-semibold text-white focus:outline-none">
+                                                <button type="button" @click="qty++" class="text-slate-400 hover:text-white font-bold text-sm px-1.5">+</button>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="w-full py-2 bg-brand-gold hover:bg-white text-brand-dark hover:text-brand-dark transition-colors font-semibold text-xs rounded-sm uppercase tracking-wider flex justify-center items-center gap-2 shadow-md">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                            Tambah ke Keranjang
                                         </button>
                                     </form>
-                                @else
-                                    <a href="{{ route('login') }}" class="w-full py-2 border border-brand-gold/50 text-brand-gold hover:bg-brand-gold hover:text-brand-dark transition-colors font-medium text-sm rounded-sm uppercase tracking-wider block text-center mt-auto">
-                                        Login untuk Pesan
-                                    </a>
-                                @endauth
                             </div>
                         </div>
                     @empty

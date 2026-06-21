@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Login - Cendana Resort</title>
+    <title>Login - Cendana Resort</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600|playfair-display:400,500,600,700,800&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -41,7 +41,7 @@
         <img src="https://images.unsplash.com/photo-1542314831-c6a4d2747422?q=80&w=2070&auto=format&fit=crop" alt="Hotel Background" class="w-full h-full object-cover opacity-30">
         <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/80 to-transparent"></div>
     </div>
-
+ 
     <div class="relative z-10 w-full max-w-md px-6">
         <div class="text-center mb-8">
             <a href="{{ route('landing') }}" class="inline-block">
@@ -51,17 +51,17 @@
                     </svg>
                 </div>
             </a>
-            <h1 class="text-3xl font-serif font-bold text-white tracking-wide">Cendana <span class="font-light">Admin</span></h1>
-            <p class="text-brand-accent/70 mt-2 text-sm">Authorized Personnel Only</p>
+            <h1 class="text-3xl font-serif font-bold text-white tracking-wide">Cendana <span class="font-light">Resort</span></h1>
+            <p class="text-brand-accent/70 mt-2 text-sm">Silakan masuk ke akun Anda</p>
         </div>
-
+ 
         <div class="glass-panel p-8 rounded-2xl shadow-2xl">
             <!-- Session Status -->
             <x-auth-session-status class="mb-4" :status="session('status')" />
-
+ 
             <form method="POST" action="{{ route('login') }}" class="space-y-6">
                 @csrf
-
+ 
                 <!-- Username -->
                 <div>
                     <label for="username" class="block text-sm font-medium text-slate-700 mb-1">Username</label>
@@ -73,7 +73,7 @@
                     </div>
                     <x-input-error :messages="$errors->get('username')" class="mt-2 text-red-500 text-sm" />
                 </div>
-
+ 
                 <!-- Password -->
                 <div>
                     <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
@@ -85,7 +85,7 @@
                     </div>
                     <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-500 text-sm" />
                 </div>
-
+ 
                 <!-- Remember Me -->
                 <div class="flex items-center justify-between">
                     <label for="remember_me" class="flex items-center cursor-pointer group">
@@ -93,10 +93,10 @@
                         <span class="ms-2 text-sm text-slate-600 group-hover:text-slate-900 transition">Remember me</span>
                     </label>
                 </div>
-
+ 
                 <div>
                     <button type="submit" class="w-full bg-brand-dark hover:bg-brand-light text-white font-semibold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5">
-                        Sign In to Dashboard
+                        Masuk
                     </button>
                 </div>
                 

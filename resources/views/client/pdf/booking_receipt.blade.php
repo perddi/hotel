@@ -26,6 +26,10 @@
         .footer { text-align: center; background-color: #f8f9fa; padding: 20px; font-size: 12px; color: #888; font-style: italic; border-top: 1px solid #eee; }
     </style>
 </head>
+@php
+    $payment = $booking->payments->first();
+    $restaurantOrder = $payment ? $payment->restaurantOrder : null;
+@endphp
 <body>
     <div class="receipt-container">
         <div class="header">
@@ -60,9 +64,21 @@
                 <table class="info-table">
                     <tr>
                         <td class="label">Check-in</td>
-                        <td>{{ \Carbon\Carbon::parse($booking->check_in)->format('d M Y') }}</td>
+                        <td>
+                            {{ \Carbon\Carbon::parse($booking->check_in)->format('d M Y') }}
+                            @if($booking->check_in_time)
+                                ({{ \Carbon\Carbon::parse($booking->check_in_time)->format('H:i') }})
+                            @endif
+                        </td>
                         <td class="label">Check-out</td>
-                        <td>{{ \Carbon\Carbon::parse($booking->check_out)->format('d M Y') }}</td>
+                        <td>
+                            {{ \Carbon\Carbon::parse($booking->check_out)->format('d M Y') }}
+                            @if($booking->check_out_time)
+                                ({{ \Carbon\Carbon::parse($booking->check_out_time)->format('H:i') }})
+                            @else
+                                (12:00)
+                            @endif
+                        </td>
                     </tr>
                 </table>
             </div>
@@ -85,13 +101,47 @@
                             @endif
                         </strong>
                         <span style="color: #888;">({{ $booking->guests_count }} Orang)</span>
+                </tr>
+                @if($booking->extra_beds > 0 || $booking->extra_pillows > 0 || $booking->extra_bolsters > 0)
+                <tr>
+                    <td style="color: #888; border-top: 1px solid #eee; padding-top: 10px;">Tambahan Layanan:</td>
+                    <td style="text-align: right; border-top: 1px solid #eee; padding-top: 10px;">
+                        <strong>
+                            @if($booking->extra_beds > 0)
+                                Extra Bed ({{ $booking->extra_beds }})<br>
+                            @endif
+                            @if($booking->extra_pillows > 0)
+                                Bantal ({{ $booking->extra_pillows }} pcs)<br>
+                            @endif
+                            @if($booking->extra_bolsters > 0)
+                                Guling ({{ $booking->extra_bolsters }} pcs)<br>
+                            @endif
+                        </strong>
                     </td>
                 </tr>
+                @endif
             </table>
 
+            @if($restaurantOrder && $restaurantOrder->orderDetails && $restaurantOrder->orderDetails->isNotEmpty())
+            <div class="section-title">Rincian Makanan Restoran</div>
+            <table class="details-table">
+                @foreach($restaurantOrder->orderDetails as $detail)
+                    <tr>
+                        <td>
+                            <strong>{{ $detail->menu->name }}</strong><br>
+                            <span style="font-size: 11px; color: #888;">Rp {{ number_format($detail->price, 0, ',', '.') }} x {{ $detail->quantity }}</span>
+                        </td>
+                        <td style="text-align: right; font-weight: bold; vertical-align: middle;">
+                            Rp {{ number_format($detail->price * $detail->quantity, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                @endforeach
+            </table>
+            @endif
+
             <div class="total-box">
-                <span>Total</span>
-                <strong>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</strong>
+                <span>Total Pembayaran</span>
+                <strong>Rp {{ number_format($payment ? $payment->amount : $booking->total_price, 0, ',', '.') }}</strong>
             </div>
         </div>
 

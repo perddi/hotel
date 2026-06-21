@@ -28,6 +28,11 @@
             src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
             data-client-key="{{ config('midtrans.client_key') }}"></script>
 </head>
+@php
+    $payment = $booking->payments->first();
+    $totalAmount = $payment ? $payment->amount : $booking->total_price;
+    $paymentMethod = $payment ? $payment->payment_method : null;
+@endphp
 <body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex items-center justify-center p-4">
 
     <div class="max-w-md w-full">
@@ -49,7 +54,7 @@
                 <div class="text-center mb-8">
                     <p class="text-sm text-slate-500 mb-1">Total Tagihan</p>
                     <div class="text-4xl font-bold text-slate-800">
-                        Rp {{ number_format($booking->total_price, 0, ',', '.') }}
+                        Rp {{ number_format($totalAmount, 0, ',', '.') }}
                     </div>
                     <p class="text-xs text-slate-400 mt-2 font-mono">Order ID: {{ $booking->booking_code }}</p>
                 </div>
@@ -69,20 +74,36 @@
                             {{ \Carbon\Carbon::parse($booking->check_in)->diffInDays(\Carbon\Carbon::parse($booking->check_out)) }} Malam
                         </span>
                     </div>
+                    @if($payment && $payment->restaurantOrder)
+                        <div class="flex justify-between items-center text-sm border-b border-slate-100 pb-3">
+                            <span class="text-slate-500">Pesanan Makanan</span>
+                            <span class="font-medium text-slate-800">{{ $payment->restaurantOrder->order_code }}</span>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
                     <p class="text-xs text-slate-500 mb-3 font-medium uppercase tracking-wider">Metode Pembayaran Pilihan</p>
                     <div class="flex justify-center items-center gap-4 flex-col">
-                        @php
-                            $paymentMethod = $booking->payments->first() ? $booking->payments->first()->payment_method : null;
-                        @endphp
                         
                         @if($paymentMethod === 'e_wallet')
                             <!-- QRIS -->
-                            <div class="flex items-center gap-1 text-slate-700 font-semibold text-sm">
-                                <svg class="w-5 h-5 text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
-                                QRIS & E-Wallet
+                            <div class="flex flex-col items-center w-full">
+                                <div class="flex items-center gap-1 text-slate-700 font-semibold text-sm mb-3">
+                                    <svg class="w-5 h-5 text-brand-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 00-1 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                    QRIS & E-Wallet (Simulasi)
+                                </div>
+                                <div class="p-4 bg-white border border-slate-200 rounded-xl w-full text-center flex flex-col items-center">
+                                    <div class="mb-3 bg-red-600 text-white font-extrabold text-[10px] px-2.5 py-1 rounded uppercase tracking-widest">
+                                        QRIS GPN
+                                    </div>
+                                    <div class="p-3 bg-white border-2 border-slate-100 rounded-lg shadow-sm">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://midtrans.com" alt="QRIS QR Code" class="w-40 h-40">
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-2 max-w-[220px] leading-relaxed">
+                                        Scan QR Code simulasi di atas menggunakan kamera ponsel Anda untuk menyelesaikan pembayaran.
+                                    </p>
+                                </div>
                             </div>
                         @elseif($paymentMethod === 'transfer')
                             <!-- Bank Transfer -->
@@ -108,7 +129,7 @@
                                     </div>
                                     <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center font-bold text-xs">MND</div>
                                 </div>
-                                <p class="text-[11px] text-amber-600 mt-2 bg-amber-50 p-2 rounded leading-relaxed border border-amber-100">* Mohon transfer tepat sesuai nominal tagihan: <strong>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</strong>. Pesanan Anda akan dikonfirmasi oleh Admin setelah pembayaran diterima.</p>
+                                <p class="text-[11px] text-amber-600 mt-2 bg-amber-50 p-2 rounded leading-relaxed border border-amber-100">* Mohon transfer tepat sesuai nominal tagihan: <strong>Rp {{ number_format($totalAmount, 0, ',', '.') }}</strong>. Pesanan Anda akan dikonfirmasi oleh Admin setelah pembayaran diterima.</p>
                             </div>
                         @elseif($paymentMethod === 'credit_card')
                             <!-- Credit Card -->
@@ -125,9 +146,14 @@
                 </div>
 
                 @if($paymentMethod === 'transfer')
-                    <a href="{{ route('client.notifications') }}" class="w-full py-4 bg-brand-light hover:bg-brand-dark text-white rounded-xl font-medium tracking-wide transition-colors shadow-lg hover:shadow-xl flex justify-center items-center gap-2 text-center block">
+                    <a href="{{ route('booking.receipt', $booking->booking_code) }}" class="w-full py-4 bg-brand-light hover:bg-brand-dark text-white rounded-xl font-medium tracking-wide transition-colors shadow-lg hover:shadow-xl flex justify-center items-center gap-2 text-center block">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         Saya Sudah Transfer
+                    </a>
+                @elseif($paymentMethod === 'e_wallet')
+                    <a href="{{ route('booking.receipt', $booking->booking_code) }}" class="w-full py-4 bg-brand-light hover:bg-brand-dark text-white rounded-xl font-medium tracking-wide transition-colors shadow-lg hover:shadow-xl flex justify-center items-center gap-2 text-center block">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Saya Sudah Bayar via QRIS
                     </a>
                 @else
                     <button id="pay-button" class="w-full py-4 bg-brand-light hover:bg-brand-dark text-white rounded-xl font-medium tracking-wide transition-colors shadow-lg hover:shadow-xl flex justify-center items-center gap-2">
@@ -146,7 +172,7 @@
 
     <!-- Script to trigger Midtrans Snap -->
     <script type="text/javascript">
-      @if($paymentMethod !== 'transfer')
+      @if($paymentMethod !== 'transfer' && $paymentMethod !== 'e_wallet')
       document.getElementById('pay-button').onclick = function () {
         // SnapToken acquired from previous step
         snap.pay('{{ $snapToken }}', {

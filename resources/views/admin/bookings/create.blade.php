@@ -65,6 +65,48 @@
                     <input type="date" name="check_out" id="check_out" required value="{{ old('check_out', date('Y-m-d', strtotime('+1 day'))) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-brand-light focus:ring-brand-light px-4 py-2 border">
                     @error('check_out') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
+
+                <div class="col-span-1 md:col-span-2 grid grid-cols-2 gap-6">
+                    <div>
+                        <label for="check_in_time" class="block text-sm font-medium text-slate-700 mb-2">Jam Check-In (Estimasi)</label>
+                        <input type="time" name="check_in_time" id="check_in_time" required value="{{ old('check_in_time', '14:00') }}" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-brand-light focus:ring-brand-light px-4 py-2 border">
+                        @error('check_in_time') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="check_out_time" class="block text-sm font-medium text-slate-700 mb-2">Jam Check-Out (Otomatis)</label>
+                        <input type="time" name="check_out_time" id="check_out_time" value="{{ old('check_out_time', '12:00') }}" readonly class="w-full rounded-lg border-slate-300 shadow-sm bg-slate-50 focus:border-brand-light focus:ring-brand-light px-4 py-2 border">
+                        @error('check_out_time') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div class="col-span-1 md:col-span-2 grid grid-cols-3 gap-6">
+                    <div>
+                        <label for="extra_beds" class="block text-sm font-medium text-slate-700 mb-2">Extra Bed (Maks 1)</label>
+                        <select name="extra_beds" id="extra_beds" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-brand-light focus:ring-brand-light px-4 py-2 border">
+                            <option value="0" {{ old('extra_beds') == 0 ? 'selected' : '' }}>0</option>
+                            <option value="1" {{ old('extra_beds') == 1 ? 'selected' : '' }}>1</option>
+                        </select>
+                        @error('extra_beds') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="extra_pillows" class="block text-sm font-medium text-slate-700 mb-2">Bantal (Maks 2)</label>
+                        <select name="extra_pillows" id="extra_pillows" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-brand-light focus:ring-brand-light px-4 py-2 border">
+                            <option value="0" {{ old('extra_pillows') == 0 ? 'selected' : '' }}>0</option>
+                            <option value="1" {{ old('extra_pillows') == 1 ? 'selected' : '' }}>1</option>
+                            <option value="2" {{ old('extra_pillows') == 2 ? 'selected' : '' }}>2</option>
+                        </select>
+                        @error('extra_pillows') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="extra_bolsters" class="block text-sm font-medium text-slate-700 mb-2">Guling (Maks 2)</label>
+                        <select name="extra_bolsters" id="extra_bolsters" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-brand-light focus:ring-brand-light px-4 py-2 border">
+                            <option value="0" {{ old('extra_bolsters') == 0 ? 'selected' : '' }}>0</option>
+                            <option value="1" {{ old('extra_bolsters') == 1 ? 'selected' : '' }}>1</option>
+                            <option value="2" {{ old('extra_bolsters') == 2 ? 'selected' : '' }}>2</option>
+                        </select>
+                        @error('extra_bolsters') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
             </div>
 
             <div class="pt-6 border-t border-slate-100 mt-8 flex items-center justify-between">
@@ -79,4 +121,34 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkInInput = document.getElementById('check_in');
+        const checkOutInput = document.getElementById('check_out');
+
+        checkInInput.addEventListener('change', function() {
+            if (this.value) {
+                const checkInDate = new Date(this.value);
+                // Add 1 day
+                checkInDate.setDate(checkInDate.getDate() + 1);
+                
+                // Format to YYYY-MM-DD
+                const yyyy = checkInDate.getFullYear();
+                let mm = checkInDate.getMonth() + 1;
+                let dd = checkInDate.getDate();
+                if (mm < 10) mm = '0' + mm;
+                if (dd < 10) dd = '0' + dd;
+                
+                const minCheckOutStr = `${yyyy}-${mm}-${dd}`;
+                checkOutInput.min = minCheckOutStr;
+                
+                // Set value if empty or older than check-in
+                if (!checkOutInput.value || checkOutInput.value <= this.value) {
+                    checkOutInput.value = minCheckOutStr;
+                }
+            }
+        });
+    });
+</script>
 @endsection
